@@ -1,4 +1,4 @@
-# It Depends Where You Are in the Storm
+# Nobody Sees the Storm Coming, Everyone Sees It Leave
 
 **When is US stock market volatility predictable? Not "in calm vs. turbulent markets," but *where* in a turbulent episode you are.**
 
