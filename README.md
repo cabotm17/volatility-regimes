@@ -2,7 +2,7 @@
 
 **When is US stock market volatility predictable? Not "in calm vs. turbulent markets," but *where* in a turbulent episode you are.**
 
-Individual research project, December 2026. Author: Cabot.
+Individual research project done with the **Michigan Finance and Mathematics Society** (University of Michigan), December 2026. Author: Cabot.
 
 📄 **Full paper:** [`paper/paper.pdf`](paper/paper.pdf) · 📓 **Analysis notebook:** [`notebook/volatility_by_phase.ipynb`](notebook/volatility_by_phase.ipynb) (runs top to bottom in Google Colab)
 
