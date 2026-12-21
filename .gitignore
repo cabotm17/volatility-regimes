@@ -1,0 +1,12 @@
+# Raw market data is downloaded on first run and not redistributed
+data/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store
