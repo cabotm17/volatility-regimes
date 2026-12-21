@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{pgfgantt}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{US Equities Volatility Project: Timeline}
+\author{Cabot}
+\date{As of October 22, 2026 \quad$\cdot$\quad Due Monday, December 21, 2026, 11:59 PM}
+
+\begin{document}
+\maketitle
+
+\section*{Overview}
+
+The research question gets locked by Fri Nov 6 after an instructor check-in, first results land by Fri Nov 20, and a full draft by Sun Dec 13. That leaves a week of slack before the Mon Dec 21, 11:59 PM deadline.
+
+The topic is US equities: how volatile they are, how predictable that volatility is, and how volume, correlations, spreads and autocorrelation behave in calm vs.\ turbulent regimes. Grading rewards novelty, creativity and reasoning quality, not code volume, so the plan front-loads picking a good question and leaves real time for alternative explanations. A clean negative result is an acceptable outcome. AI use is encouraged, so each phase notes where it helps most.
+
+The plan has five phases:
+\begin{enumerate}
+  \item \textbf{Question} (Oct 22 to Nov 6): pick and defend a novel question.
+  \item \textbf{Data and baselines} (Nov 7 to Nov 15): clean data, define regimes, build a simple benchmark.
+  \item \textbf{Core analysis} (Nov 16 to Nov 29): test the question, then attack your own result.
+  \item \textbf{Write-up} (Nov 30 to Dec 13): figures, interpretation, full draft.
+  \item \textbf{Polish and buffer} (Dec 14 to Dec 21): revise, proofread, submit early.
+\end{enumerate}
+
+\section*{Candidate research questions}
+
+Pick two of these by Fri Oct 30, then bring them to the instructor; each twists a well-known fact rather than re-testing it. Which ones are feasible depends on what the data sheet contains.
+
+{\small
+\begin{longtable}{@{}l L{0.27\textwidth} L{0.24\textwidth} L{0.17\textwidth} L{0.17\textwidth}@{}}
+\toprule
+\# & Question & What makes it new & Data it needs & Main risk \\
+\midrule
+\endhead
+1 & Is volatility \emph{more} predictable in turbulent regimes than in calm ones? Compare forecast accuracy (e.g.\ HAR or GARCH $R^2$) inside each regime. & Most work asks how to forecast volatility; this asks \emph{when} forecasting works, and the answer could go either way. & Daily index prices (OHLC ideal), a regime label such as VIX & Few turbulent days, so wide error bars \\
+\addlinespace
+2 & Does volume lead volatility in calm markets but merely move with it in turbulent ones? & Tests whether a classic relationship changes direction, not just strength, across regimes. & Daily prices and volume & Volume trends upward for decades; must detrend \\
+\addlinespace
+3 & When correlations spike in a selloff, do small caps or large caps converge first? Can that ordering serve as an early warning? & Turns ``correlations go to 1 in a crisis'' into a lead-lag question about where the convergence starts. & Returns by size tier or sector (ETFs or portfolios) & Timing differences may be too small for daily data \\
+\addlinespace
+4 & Do bid-ask spreads (or a high-low spread estimate) add forecasting power for next-week volatility beyond past volatility, and only in some regimes? & Treats liquidity as a volatility predictor and asks if its value is regime-dependent. & Spreads, or daily high/low to estimate them & Spread and volatility may just be the same signal \\
+\addlinespace
+5 & Does the share of variance that happens overnight (close to open) shift between calm and turbulent regimes? & Most studies use close-to-close returns; splitting the day is an unconventional lens on where risk arrives. & Daily open and close prices & Overnight share may mostly reflect news timing \\
+\addlinespace
+6 & Does short-horizon return autocorrelation flip from momentum to mean reversion in turbulent regimes? & Links autocorrelation to liquidity stress, a story you can test against stale-price explanations. & Daily index and single-stock returns & Bid-ask bounce and stale prices mimic the effect \\
+\bottomrule
+\end{longtable}
+}
+
+Whichever you choose, also decide how ``turbulent'' is defined (VIX threshold, realized-volatility percentile, or a two-state regime model). Showing that your conclusion survives more than one definition is itself a strong reasoning point.
+
+\section*{Timeline}
+
+\begin{center}
+\begin{ganttchart}[
+    hgrid, vgrid={*6{draw=none}, *1{black!15, dashed}},
+    x unit=0.2cm, y unit chart=0.55cm,
+    time slot format=isodate,
+    title height=1,
+    bar/.append style={fill=blue!20, draw=blue!60!black},
+    bar height=0.5,
+    milestone/.append style={fill=black!70},
+    bar label font=\small, milestone label font=\small,
+    group label font=\small\bfseries
+  ]{2026-10-20}{2026-12-23}
+  \gantttitlecalendar{month=name} \\
+  \ganttmilestone{Data sheet reviewed}{2026-10-25} \\
+  \ganttbar{\textbf{Pick the question}}{2026-10-22}{2026-11-06} \\
+  \ganttmilestone{Two-question shortlist}{2026-10-30} \\
+  \ganttmilestone{Instructor check-in}{2026-11-04} \\
+  \ganttbar{\textbf{Data and baselines}}{2026-11-07}{2026-11-15} \\
+  \ganttbar{\textbf{Core analysis}}{2026-11-16}{2026-11-29} \\
+  \ganttmilestone{First results}{2026-11-20} \\
+  \ganttbar{\textbf{Write-up}}{2026-11-30}{2026-12-13} \\
+  \ganttmilestone{Full draft done}{2026-12-13} \\
+  \ganttbar{\textbf{Polish and buffer}}{2026-12-14}{2026-12-20} \\
+  \ganttmilestone[milestone/.append style={fill=red!70!black}]{\textbf{Due, 11:59 PM}}{2026-12-21}
+\end{ganttchart}
+\end{center}
+
+The first two weeks are spent entirely on the question, because that is where most of the grade sits. Thanksgiving week is kept light, and the last week is buffer.
+
+{\small
+\begin{longtable}{@{}L{0.04\textwidth} L{0.11\textwidth} L{0.17\textwidth} L{0.31\textwidth} L{0.25\textwidth}@{}}
+\toprule
+Wk & Dates & Milestone & What the project looks like by then & What you need \\
+\midrule
+\endhead
+0 & Oct 22--25 & Sun Oct 25: data sheet reviewed & You know exactly what the data covers and which candidate questions it supports. & Upload the data sheet. Skim 2 or 3 survey papers on volatility regimes (AI summaries are fine). \\
+\addlinespace
+1 & Oct 26--Nov 1 & Fri Oct 30: two-question shortlist & A half-page memo for each of two questions: the question, why it is new, data, expected result, and what a negative result would mean. & A quick search that each question isn't already answered. A rough feasibility check against the data. \\
+\addlinespace
+2 & Nov 2--8 & Wed Nov 4: instructor check-in. Fri Nov 6: question locked & One question chosen with instructor feedback. Regime definition chosen. Hypotheses written down before seeing any results. & An office-hours slot. Questions to ask: is the scope right, and is outside data allowed? \\
+\addlinespace
+3 & Nov 9--15 & Sun Nov 15: clean data and baseline & Cleaned dataset, regime labels, summary stats by regime, and a simple baseline volatility model (e.g.\ HAR). & Python or R set up, one notebook kept under version control. \\
+\addlinespace
+4 & Nov 16--22 & Fri Nov 20: first results & Main test run, two or three first figures, and one sentence on whether the hypothesis holds. & Time to iterate. AI help for code and debugging. \\
+\addlinespace
+5 & Nov 23--29 & Sun Nov 29: robustness pass & Alternative-explanations checklist worked through, second regime definition tested, crisis-dropped subsample run. & Light week for Thanksgiving; runs can go in the background. \\
+\addlinespace
+6 & Nov 30--Dec 6 & Fri Dec 4: final figures and outline & Final figures and a paper outline with each section's main point. Optional instructor check-in if the direction changed. & Instructor email or office hours only if needed. \\
+\addlinespace
+7 & Dec 7--13 & Sun Dec 13: full draft & Every section written, including limitations and what the result means if it is negative. & Writing time. AI for editing and critique. \\
+\addlinespace
+8 & Dec 14--20 & Fri Dec 18: final version & Revised paper, reproducible code, and feedback from a cold reader incorporated. & A friend or classmate to read it cold. \\
+\addlinespace
+Due & Mon Dec 21 & 11:59 PM submission & Submitted, ideally by Sat Dec 19 to leave a margin. & Nothing new. \\
+\bottomrule
+\end{longtable}
+}
+
+\section*{Data sheet}
+
+The course data sheet has not been reviewed yet, so this plan assumes daily data and will be updated once it is shared. Reviewing it is the first task on the timeline (by Sun Oct 25).
+
+What to check in the sheet:
+\begin{itemize}
+  \item \textbf{Frequency:} daily or intraday? Intraday data allows realized volatility; daily data means squared or range-based returns.
+  \item \textbf{Fields:} open, high, low, close, volume, bid/ask, VIX or other indices.
+  \item \textbf{Coverage:} which tickers or indices, and which years. At least two turbulent episodes (for example 2008, 2020, 2022) make regime comparisons far more convincing.
+  \item \textbf{Gaps:} missing days, splits, survivorship (only stocks that still exist today).
+\end{itemize}
+
+How the plan adapts:
+
+\begin{center}
+\small
+\begin{tabularx}{0.9\textwidth}{@{}L{0.3\textwidth} X@{}}
+\toprule
+If the sheet has & Then \\
+\midrule
+Daily OHLC and volume & All six questions are feasible; spreads come from a high-low estimator. \\
+Close prices only & Questions 1, 3 and 6 work; 2, 4 and 5 need extra data. \\
+Intraday prices & Use realized volatility; question 5 becomes much stronger. \\
+Bid/ask quotes & Question 4 can use real spreads instead of estimates. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Open question: does the course allow outside data (for example VIX from FRED or prices from Yahoo Finance) to fill gaps? Ask at the instructor check-in.
+
+\section*{Alternative explanations and risks}
+
+The grading puts weight on reasoning, so every main result should be tested against these before it goes in the paper.
+
+Alternative explanations to rule out:
+\begin{itemize}[label=$\square$]
+  \item \textbf{Regime definition drives the result.} Re-run with a second definition of ``turbulent''.
+  \item \textbf{One crisis dominates.} Drop 2008 or 2020 and see if the finding holds.
+  \item \textbf{Mechanical effects.} Bid-ask bounce, stale prices, and volume trends can create patterns that look economic.
+  \item \textbf{Look-ahead bias.} Regime labels must use only information available at the time.
+  \item \textbf{Too few turbulent days.} Report confidence intervals or a bootstrap, not just point estimates.
+  \item \textbf{Multiple testing.} If you try many variants, say so and show which were tried.
+\end{itemize}
+
+Schedule risks:
+\begin{itemize}
+  \item \textbf{Data surprises} (week 3): if the sheet lacks a needed field, switch to a question it does support rather than losing a week.
+  \item \textbf{Thanksgiving week} (Nov 23 to 29): planned as a light week; nothing critical is due.
+  \item \textbf{Finals overlap} (Dec 7 to 18): the draft is due before finals peak, so the last week is polish only.
+\end{itemize}
+
+Suggested final paper outline: question and why it is new, data and regime definition, method, results, alternative explanations, what a negative or mixed result means, and limitations.
+
+\end{document}

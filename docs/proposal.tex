@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Is Volatility More Predictable When Markets Are Turbulent?\\[0.3em]\large Research proposal, US equities}
+\author{Cabot}
+\date{Draft for instructor check-in, November 4, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Question}
+
+Most volatility research asks \emph{how} to forecast volatility. This project asks \emph{when} forecasting works: are volatility forecasts for US equities more accurate in turbulent regimes than in calm ones, or less?
+
+Both answers are plausible, which is what makes the question worth testing:
+\begin{itemize}
+  \item \textbf{More predictable in turbulence.} Volatility clusters strongly after shocks, so recent volatility carries a lot of information about tomorrow's. Turbulent periods also tend to decay back toward normal, a direction a model can anticipate.
+  \item \textbf{Less predictable in turbulence.} Crises bring news-driven jumps, policy surprises and liquidity spirals that no model built on past volatility can see coming.
+\end{itemize}
+
+\section*{Why it is not a trivial comparison}
+
+A naive comparison of forecast $R^2$ across regimes is biased. Turbulent periods have a much wider spread of volatility, so $R^2$ rises mechanically even if the model is no better. The project avoids this in three ways:
+\begin{enumerate}
+  \item \textbf{Scale-free accuracy.} Compare errors in log volatility and the QLIKE loss, which do not reward a regime just for having larger numbers.
+  \item \textbf{Regimes defined in advance.} A day is labelled turbulent using only information known the day before (for example yesterday's VIX). Labelling regimes with the same volatility being forecast would pick the answer for us.
+  \item \textbf{Turbulence split into phases.} Turbulent days are divided into \emph{onset} (first days after crossing the threshold), \emph{persistence}, and \emph{decay}. The working guess is that onset is the least predictable and decay the most, which would explain any overall result rather than just report it.
+\end{enumerate}
+
+\section*{Data and method}
+
+\textbf{Data.} Daily S\&P 500 index (or SPY) prices from the course data sheet, ideally open, high, low and close, covering at least two crises (2008, 2020, 2022). VIX for regime labels if allowed. A handful of large single stocks as a robustness check.
+
+\textbf{Volatility measure.} A daily range-based estimate (Garman--Klass or Parkinson) if high and low are available, otherwise squared returns smoothed over 5 days.
+
+\textbf{Forecast model.} The HAR model on log volatility, which uses yesterday's, last week's and last month's average volatility:
+\begin{equation*}
+\log \sigma_{t+1} = \beta_0 + \beta_d \log \sigma_t + \beta_w \log \sigma_{t-4:t} + \beta_m \log \sigma_{t-21:t} + \varepsilon_{t+1}
+\end{equation*}
+Forecasts are made out of sample with a rolling window. Simple benchmarks (EWMA and ``tomorrow equals today'') check that the result is not specific to one model.
+
+\textbf{Regimes.} Main definition: VIX above 25 the previous day. Alternatives: previous month's realized volatility in its top 20\% historically, and a two-state Markov switching model fitted only on past data.
+
+\textbf{Test.} Compare average loss in calm vs.\ turbulent days, with confidence intervals from a block bootstrap (to respect volatility clustering), and repeat for 1-day, 5-day and 22-day horizons.
+
+\section*{Alternative explanations to rule out}
+
+\begin{itemize}
+  \item \textbf{A single crisis drives it.} Re-run without 2008, then without 2020.
+  \item \textbf{The regime threshold drives it.} Show results across several thresholds, not just 25.
+  \item \textbf{Mean reversion, not predictability.} If turbulence is ``predictable'' only because it fades, the phase split will show it: decay days will carry the result.
+  \item \textbf{Too few turbulent days.} Report the number of turbulent days and the width of every interval.
+\end{itemize}
+
+\section*{What a negative result would mean}
+
+If accuracy is the same in both regimes once errors are measured on a fair scale, that is still a finding: the common impression that ``volatility is unpredictable in a crisis'' would be mostly a scale artifact. That interpretation is part of the contribution either way.
+
+\section*{Questions for the instructor}
+
+\begin{enumerate}
+  \item Is the scope right for the time available, or should the single-stock robustness check be dropped?
+  \item May I bring in outside data (VIX from FRED or prices from Yahoo Finance) if the data sheet lacks it?
+  \item Is the phase split (onset, persistence, decay) a good place to focus the novelty, or is there a better angle?
+\end{enumerate}
+
+\end{document}

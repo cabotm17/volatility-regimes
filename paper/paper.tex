@@ -1,0 +1,331 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\definecolor{calm}{HTML}{8A94A0}
+\definecolor{onset}{HTML}{C8404F}
+\definecolor{rising}{HTML}{E0A030}
+\definecolor{fading}{HTML}{4E9A6E}
+
+\title{It Depends Where You Are in the Storm:\\[0.2em]
+\large The Predictability of US Equity Volatility Across Phases of Turbulence}
+\author{Cabot}
+\date{December 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Is stock market volatility easier or harder to forecast when markets are turbulent? Using daily S\&P~500 data from 1990 to 2026 and over 8,000 out-of-sample forecasts from a standard volatility model, I find no overall difference between calm and turbulent markets once forecast accuracy is measured on a fair, scale-free basis. This null result hides two effects that cancel out. The first days of a turbulent spell are the hardest period to forecast, while the period when turbulence is fading is the easiest, with errors about 45\% below those on calm days. The fading result holds in all nine robustness checks. Adding the VIX to the model appears to help most at the onset of turbulence, but much of that effect disappears when turbulence is defined without the VIX. The broader point is that asking whether turbulent volatility is predictable is the wrong question. The answer depends on \emph{where} in a turbulent episode the forecast is made.
+\end{abstract}
+
+\section{Introduction}
+
+Volatility forecasting is one of the most studied problems in finance. Most of that work asks \emph{how} to forecast volatility better. This project asks a different question: \emph{when} does forecasting work? In particular, are volatility forecasts more accurate in turbulent markets than in calm ones?
+
+There are good reasons to expect either answer. Volatility clusters strongly after shocks, so in a turbulent market recent volatility carries a lot of information about tomorrow's, and turbulence tends to decay back toward normal along a path a model can follow. On the other hand, crises bring news-driven jumps, policy surprises and liquidity spirals that no model built on past prices can see coming.
+
+This paper makes three contributions.
+\begin{enumerate}
+  \item It shows that a naive comparison is misleading. $R^2$ depends on how spread out volatility is within each regime, so it can favour either regime without the forecasts actually being better. I instead compare scale-free losses.
+  \item It splits turbulence into three phases, \emph{onset}, \emph{still rising} and \emph{fading}, and shows that the overall null result is the sum of two opposite effects.
+  \item It tests whether forward-looking information, the VIX, fixes the onset problem, and shows that this result is weaker than it first appears because of how onset is defined.
+\end{enumerate}
+
+This matters because the moment a volatility forecast is most needed is usually the moment it is least tested. Risk managers set margins, position limits and hedges from these forecasts, and the costliest mistakes happen in the first days of a crisis. If forecasts are reliable while a crisis fades but unreliable as it begins, a single ``turbulent versus calm'' accuracy number gives false comfort exactly when it is relied on most.
+
+\section{Data}
+
+I use two free sources from the course data guide.
+\begin{itemize}
+  \item \textbf{S\&P 500 index} (\texttt{\^{}GSPC}) daily open, high, low and close prices from Yahoo Finance, January 2, 1990 to November 20, 2026 (9,291 trading days).
+  \item \textbf{VIX} daily closing values from FRED (series \texttt{VIXCLS}), the Cboe's index of 30-day implied volatility from S\&P~500 options.
+\end{itemize}
+After merging and removing days with no high--low range or a missing value, 9,287 days remain. The first four years are used only to estimate the model, so out-of-sample forecasts start on January 14, 1994.
+
+\textbf{Measuring daily volatility.} I use the Parkinson (1980) range-based estimator, which measures a day's variance from its high and low prices:
+\begin{equation}
+\sigma^2_t = \frac{(\ln H_t - \ln L_t)^2}{4\ln 2}.
+\end{equation}
+It is far less noisy than squared close-to-close returns and needs only daily data. For a forecast horizon of $h$ days, the quantity being forecast is the log of the average variance over days $t+1$ to $t+h$. I use $h = 1$, 5 and 22 trading days (a day, a week and a month).
+
+\section{Method}
+
+\subsection{Forecasting model}
+
+The forecasting model is the heterogeneous autoregressive (HAR) model of Corsi (2009), a standard and hard-to-beat benchmark. It predicts future log variance from averages of past variance over the last day, week and month:
+\begin{equation}
+\log \bar\sigma^2_{t+1:t+h} = \beta_0 + \beta_d \log \sigma^2_t + \beta_w \log \bar\sigma^2_{t-4:t} + \beta_m \log \bar\sigma^2_{t-21:t} + \varepsilon_{t+h}.
+\end{equation}
+Every forecast is out of sample. The model is re-estimated once a month on an expanding window, using only observations whose outcome was already known on the forecast date. Two simple benchmarks are produced alongside it: a naive forecast (the next $h$ days look like the last $h$ days) and an exponentially weighted moving average with $\lambda = 0.94$ (J.P.~Morgan, 1996).
+
+\subsection{Defining calm, turbulent and phases}
+
+A day $t$ is \emph{turbulent} if the VIX closed above 25 on that day and \emph{calm} otherwise. The label uses only information available at the close of day $t$, which is when the forecast is made. Turbulent days are then split into three phases:
+\begin{itemize}
+  \item \textbf{Onset}: the first five trading days of a turbulent spell.
+  \item \textbf{Still rising}: later in the spell, with the VIX higher than five days earlier.
+  \item \textbf{Fading}: later in the spell, with the VIX lower than five days earlier.
+\end{itemize}
+Of the 8,261 one-week forecasts, 6,753 fall on calm days, 470 at onset, 474 while still rising and 564 while fading. The onset days come from 164 separate turbulent spells since 1994.
+
+\subsection{Comparing accuracy fairly}
+
+Comparing $R^2$ across regimes is tempting but misleading, because $R^2$ scales with how spread out the target is within each regime. I therefore use two scale-free losses:
+\begin{itemize}
+  \item \textbf{Log error$^2$}: $(\log \bar\sigma^2_{\text{realised}} - \log \hat\sigma^2)^2$. A forecast that is 20\% too high counts the same in calm and turbulent markets.
+  \item \textbf{QLIKE}: $\frac{\sigma^2}{\hat\sigma^2} - \ln\frac{\sigma^2}{\hat\sigma^2} - 1$, which Patton (2011) shows ranks forecasts correctly even when realised volatility is measured with noise.
+\end{itemize}
+
+Turbulent days are rare and arrive in clusters, so ordinary standard errors would be too optimistic. I compute 95\% confidence intervals for every difference with a moving block bootstrap (K\"unsch, 1989), resampling blocks of 22 consecutive days 1,000 times.
+
+\section{Results}
+
+\subsection{Overall: no clear difference}
+
+Table~\ref{tab:overall} compares calm and turbulent days. At every horizon the point estimate suggests slightly smaller errors in turbulent markets, but every 95\% interval includes zero. On this evidence, turbulent volatility is neither more nor less predictable than calm volatility.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+ & \multicolumn{2}{c}{$R^2$ (logs)} & \multicolumn{2}{c}{Log error$^2$} & Turbulent $-$ calm & Clear \\
+Horizon & Calm & Turb. & Calm & Turb. & 95\% interval & difference? \\
+\midrule
+1 day & 0.32 & 0.25 & 0.748 & 0.729 & $-0.086$ to $0.055$ & No \\
+5 days & 0.43 & 0.43 & 0.384 & 0.342 & $-0.107$ to $0.034$ & No \\
+22 days & 0.35 & 0.42 & 0.370 & 0.313 & $-0.149$ to $0.057$ & No \\
+\bottomrule
+\end{tabular}
+\caption{HAR forecast accuracy in calm vs turbulent markets (VIX $>$ 25). QLIKE gives the same verdict at all horizons.}
+\label{tab:overall}
+\end{table}
+
+$R^2$ tells a different story. It is lower in turbulent markets at one day but higher at 22 days, while log error$^2$ shows no clear difference at either. A study using $R^2$ alone could conclude either that turbulent volatility is less predictable or that it is more predictable, depending on the horizon.
+
+This null result holds when the VIX threshold is 20, 30 or 35, when turbulence is defined from past realised volatility instead of the VIX, and when 2008--09 or 2020 is removed.
+
+\subsection{By phase: two effects that cancel out}
+
+Splitting turbulence into phases changes the picture (Table~\ref{tab:phase} and Figure~\ref{fig:phase}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Phase & Days & $R^2$ (logs) & Log error$^2$ & QLIKE & Skill vs EWMA \\
+\midrule
+Calm & 6,753 & 0.43 & 0.384 & 0.218 & 16\% \\
+Onset & 470 & 0.00 & 0.481 & 0.306 & $-2\%$ \\
+Still rising & 474 & 0.55 & 0.361 & 0.204 & 9\% \\
+Fading & 564 & 0.51 & 0.210 & 0.113 & 51\% \\
+\bottomrule
+\end{tabular}
+\caption{HAR forecast accuracy by phase, one-week horizon. ``Skill vs EWMA'' is the share by which HAR's log error$^2$ is smaller than the EWMA benchmark's.}
+\label{tab:phase}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=6.5cm,
+  ybar, bar width=12pt,
+  symbolic x coords={h1,h5,h22},
+  xtick=data,
+  xticklabels={1 day ahead, 1 week ahead, 1 month ahead},
+  ylabel={Log error$^2$ minus calm},
+  ymin=-0.3, ymax=0.32,
+  enlarge x limits=0.25,
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none, /tikz/every even column/.append style={column sep=10pt}},
+  ymajorgrids, grid style={gray!25},
+  extra y ticks={0}, extra y tick style={grid=major, grid style={black, thin}},
+  error bars/y dir=both, error bars/y explicit, error bars/error bar style={black},
+]
+\addplot[fill=onset, draw=onset!70!black] coordinates {
+  (h1,0.117) -= (0,0.131) += (0,0.144)
+  (h5,0.098) -= (0,0.131) += (0,0.147)
+  (h22,0.028) -= (0,0.133) += (0,0.181)};
+\addplot[fill=rising, draw=rising!70!black] coordinates {
+  (h1,-0.034) -= (0,0.113) += (0,0.110)
+  (h5,-0.022) -= (0,0.113) += (0,0.124)
+  (h22,-0.044) -= (0,0.136) += (0,0.151)};
+\addplot[fill=fading, draw=fading!70!black] coordinates {
+  (h1,-0.119) -= (0,0.073) += (0,0.076)
+  (h5,-0.173) -= (0,0.053) += (0,0.055)
+  (h22,-0.139) -= (0,0.085) += (0,0.097)};
+\legend{Onset, Still rising, Fading}
+\end{axis}
+\end{tikzpicture}
+\caption{Forecast error in each turbulent phase relative to calm days, with 95\% block-bootstrap intervals. Below zero means easier to forecast than calm. Fading is clearly easier at every horizon; onset leans harder, but its intervals cross zero.}
+\label{fig:phase}
+\end{figure}
+
+Three findings stand out.
+\begin{enumerate}
+  \item \textbf{Fading is the easiest time to forecast.} At one week, its error is 0.173 below calm (95\% interval $-0.226$ to $-0.118$), about 45\% lower. The difference is clear at all three horizons.
+  \item \textbf{Onset is the hardest.} Its error is above calm at every horizon and clearly above fading at every horizon (one week: $+0.271$, interval $0.142$ to $0.411$). At onset, HAR's $R^2$ is essentially zero and it does slightly \emph{worse} than the simple EWMA benchmark. The onset-versus-calm intervals narrowly include zero, so that comparison is suggestive rather than conclusive.
+  \item \textbf{Still rising looks like calm.} Once a spell is under way, volatility is about as predictable as on a normal day.
+\end{enumerate}
+Turbulent days are roughly split between the hard onset phase and the easy fading phase. That is why the overall comparison in Table~\ref{tab:overall} shows nothing.
+
+I think the reason lies in how HAR is built. Two of its three inputs are weekly and monthly averages of past volatility. When a shock arrives, those averages still mostly reflect the calm weeks before it, so the forecast lags well behind reality for the first several days. In other words, the model is structurally late at onset. By the time a spell is fading, the reverse is true: the weekly and monthly averages are full of crisis-level volatility, the daily input is falling, and the model is effectively projecting a smooth decay that it has already watched begin. A steady decline is a pattern a weighted average of the past can follow well; a sudden jump is one it cannot anticipate at all.
+
+\subsection{Does forward-looking information fix the onset problem?}
+
+HAR looks only backwards. The VIX is forward-looking: it reflects the options market's expectation of volatility over the next month. If onset is hard because backward-looking models react late, adding the VIX to HAR should help most at onset. Prior work shows that implied volatility carries information beyond past returns (Christensen and Prabhala, 1998; Blair, Poon and Taylor, 2001); the question here is \emph{when} it helps.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Phase & 1 day & 1 week & 1 month \\
+\midrule
+Calm & 6\% & 11\% & 9\% \\
+Onset & 18\% & 18\% & 6\% \\
+Still rising & 14\% & 16\% & 5\% \\
+Fading & 5\% & 7\% & 6\% \\
+\bottomrule
+\end{tabular}
+\caption{Share of HAR's log error$^2$ removed by adding log VIX$^2$ as a fifth regressor.}
+\label{tab:vix}
+\end{table}
+
+At first sight the answer is yes (Table~\ref{tab:vix}). At the one-day and one-week horizons, the VIX removes about 18\% of the error at onset, compared with 6\% to 11\% on calm days. With the VIX added, the one-day onset error (0.712) is close to the calm error (0.702). The extra help disappears at one month.
+
+There is, however, a problem with this test, and the next section shows it matters.
+
+\section{Robustness and alternative explanations}
+
+Table~\ref{tab:robust} and Figure~\ref{fig:robust} re-run the phase comparison under eight alternative assumptions at the one-week horizon.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+Check & Onset & Fading $-$ calm & Onset $-$ fading & VIX gain: \\
+ & days & (95\% interval) & (95\% interval) & onset vs calm \\
+\midrule
+Main result & 470 & $-0.17$ ($-0.22$, $-0.11$) & $0.27$ ($0.15$, $0.40$) & 18\% vs 11\% \\
+Without 2008--09 & 404 & $-0.17$ ($-0.23$, $-0.10$) & $0.28$ ($0.13$, $0.43$) & 21\% vs 11\% \\
+Without 2020 & 444 & $-0.19$ ($-0.24$, $-0.13$) & $0.22$ ($0.13$, $0.33$) & 13\% vs 11\% \\
+2010 onward only & 200 & $-0.21$ ($-0.31$, $-0.12$) & $0.39$ ($0.16$, $0.67$) & 24\% vs 12\% \\
+VIX threshold 20 & 639 & $-0.11$ ($-0.16$, $-0.06$) & $0.20$ ($0.07$, $0.35$) & 14\% vs 12\% \\
+VIX threshold 30 & 238 & $-0.15$ ($-0.23$, $-0.07$) & $0.21$ ($0.03$, $0.42$) & 20\% vs 11\% \\
+Onset = first 3 days & 346 & $-0.17$ ($-0.23$, $-0.12$) & $0.32$ ($0.16$, $0.47$) & 19\% vs 11\% \\
+Onset = first 10 days & 668 & $-0.19$ ($-0.24$, $-0.13$) & $0.23$ ($0.13$, $0.36$) & 17\% vs 11\% \\
+Regimes from past vol.\ (no VIX) & 255 & $-0.12$ ($-0.18$, $-0.06$) & $0.28$ ($0.07$, $0.55$) & 13\% vs 11\% \\
+\bottomrule
+\end{tabular}
+\caption{Robustness of the phase results, one-week horizon. In the last row, turbulence is defined as past-month realised volatility in the top 20\% of its history to date, and phases use realised volatility instead of the VIX.}
+\label{tab:robust}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\textwidth, height=7cm,
+  xlabel={Difference in log error$^2$ (one week ahead)},
+  ytick={1,...,9},
+  yticklabels={Regimes from past vol., Onset = 10 days, Onset = 3 days, VIX threshold 30, VIX threshold 20, 2010 onward, Without 2020, Without 2008--09, Main result},
+  yticklabel style={font=\small},
+  xmin=-0.35, xmax=0.7, ymin=0.4, ymax=9.6,
+  xmajorgrids, grid style={gray!25},
+  extra x ticks={0}, extra x tick style={grid=major, grid style={black, thin}},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, draw=none, /tikz/every even column/.append style={column sep=10pt}},
+  only marks,
+  error bars/x dir=both, error bars/x explicit,
+]
+\addplot[mark=*, color=fading] coordinates {
+  (-0.173,9) -= (0.049,0) += (0.061,0)
+  (-0.167,8) -= (0.059,0) += (0.067,0)
+  (-0.191,7) -= (0.051,0) += (0.060,0)
+  (-0.211,6) -= (0.094,0) += (0.096,0)
+  (-0.109,5) -= (0.055,0) += (0.052,0)
+  (-0.148,4) -= (0.081,0) += (0.082,0)
+  (-0.174,3) -= (0.053,0) += (0.052,0)
+  (-0.186,2) -= (0.054,0) += (0.061,0)
+  (-0.124,1) -= (0.054,0) += (0.061,0)};
+\addplot[mark=square*, color=onset] coordinates {
+  (0.271,9) -= (0.122,0) += (0.130,0)
+  (0.277,8) -= (0.149,0) += (0.151,0)
+  (0.221,7) -= (0.087,0) += (0.113,0)
+  (0.391,6) -= (0.236,0) += (0.280,0)
+  (0.196,5) -= (0.129,0) += (0.152,0)
+  (0.206,4) -= (0.175,0) += (0.211,0)
+  (0.318,3) -= (0.161,0) += (0.148,0)
+  (0.230,2) -= (0.100,0) += (0.127,0)
+  (0.280,1) -= (0.211,0) += (0.272,0)};
+\legend{Fading $-$ calm, Onset $-$ fading}
+\end{axis}
+\end{tikzpicture}
+\caption{The phase result holds in every check: fading is always easier than calm (green, left of zero) and onset is always harder than fading (red, right of zero). Bars are 95\% block-bootstrap intervals.}
+\label{fig:robust}
+\end{figure}
+
+I consider six alternative explanations.
+
+\textbf{1. A single crisis drives the result.} The 2008 financial crisis and the 2020 Covid crash contain many of the most extreme days. Removing either one, or using only data from 2010 onward, leaves both phase results intact.
+
+\textbf{2. The threshold of 25 is arbitrary.} Thresholds of 20 and 30 give the same conclusions. The effects are somewhat smaller at 20, as expected, since that threshold mixes ordinary volatile days into the turbulent group.
+
+\textbf{3. The five-day onset window is arbitrary.} Defining onset as the first 3 or the first 10 days gives the same result.
+
+\textbf{4. Fading is easy only because volatility mechanically returns to normal.} This is probably part of the story, and I do not think it undermines the finding. HAR already contains a mean-reverting structure, yet fading remains much easier to forecast than calm. That suggests a steady decay is simply more forecastable than the small, random fluctuations of a calm market. One piece of evidence supports this. If mean reversion alone explained the result, a model with no explicit decay structure, such as EWMA, should also find fading easy; instead HAR's advantage over EWMA is largest in the fading phase (51\% versus 16\% on calm days). So the result is not only that volatility falls, but that HAR's multi-horizon structure is particularly well suited to tracking how it falls.
+
+\textbf{5. The VIX helps at onset partly by construction.} Onset days are \emph{defined} by the VIX jumping above 25, so the VIX carries information on exactly those days for a mechanical reason. To test this, the last row of Table~\ref{tab:robust} defines turbulence and phases from past realised volatility, without using the VIX. The fading and onset results survive, but the VIX's extra gain at onset almost disappears: 13\% versus 11\% on calm days. I therefore treat the VIX result as weak. Much of the apparent ``the market knew'' effect comes from how onset was defined, not from genuine foresight.
+
+\textbf{6. The volatility measure is noisy.} The Parkinson estimator from daily high and low prices is less accurate than intraday measures. This affects every regime, so it should not by itself create differences between phases, but it does lower all $R^2$ values (Andersen and Bollerslev, 1998).
+
+\section{Limitations}
+
+\begin{itemize}
+  \item Onset has only about 470 days, so onset-versus-calm comparisons have wide intervals. Its intervals narrowly include zero.
+  \item The analysis covers a single index. Individual stocks or other countries may behave differently.
+  \item Only one forecasting model (HAR) is tested in depth. A model built to react quickly, such as a regime-switching model (Hamilton, 1989), might do better at onset.
+  \item The data are daily. Intraday data would allow sharper volatility measures and a finer look at the first hours of a crisis.
+\end{itemize}
+
+\section{Conclusion}
+
+Whether volatility is more predictable in turbulent markets has no single answer, because it depends on the phase of the turbulence. Averaged over all turbulent days, US equity volatility is about as predictable as in calm markets. Within turbulence, the first days are the hardest period to forecast, and the fading period is the easiest of all, with errors about 45\% below calm days. The fading result holds in every robustness check. The tempting explanation that forward-looking prices close the onset gap turned out to be largely an artifact of defining onset with the VIX itself, which is a reminder that how regimes are labelled can create the very effects one sets out to measure.
+
+In practice, anyone relying on volatility forecasts should trust them least in the first week of a turbulent spell, and a natural next step would be to test models designed to react faster, such as regime-switching or jump-aware models, specifically on onset days.
+
+\section*{AI use}
+As the course encourages, I used Claude (Anthropic) throughout this project. It helped me learn the background concepts (realised volatility, the HAR model, scale-free loss functions and the block bootstrap), suggested candidate research questions and markets, wrote the Python notebook that downloads the data and runs the analysis, and produced a first draft of this paper from my results. I chose the research question and the phase-of-turbulence angle, ran the notebook myself in Google Colab, checked that my results matched, and reviewed and edited the interpretation. All numbers in this paper come from my own run of the notebook, which is included in the project repository so the results can be reproduced.
+
+\section*{References}
+\begin{itemize}[leftmargin=*, label={}]
+  \item Andersen, T.~G., and Bollerslev, T. (1998). Answering the skeptics: Yes, standard volatility models do provide accurate forecasts. \emph{International Economic Review}, 39(4), 885--905.
+  \item Blair, B.~J., Poon, S.-H., and Taylor, S.~J. (2001). Forecasting S\&P 100 volatility: The incremental information content of implied volatilities and high-frequency index returns. \emph{Journal of Econometrics}, 105(1), 5--26.
+  \item Christensen, B.~J., and Prabhala, N.~R. (1998). The relation between implied and realized volatility. \emph{Journal of Financial Economics}, 50(2), 125--150.
+  \item Corsi, F. (2009). A simple approximate long-memory model of realized volatility. \emph{Journal of Financial Econometrics}, 7(2), 174--196.
+  \item Hamilton, J.~D. (1989). A new approach to the economic analysis of nonstationary time series and the business cycle. \emph{Econometrica}, 57(2), 357--384.
+  \item J.P.~Morgan/Reuters (1996). \emph{RiskMetrics Technical Document}, 4th edition.
+  \item K\"unsch, H.~R. (1989). The jackknife and the bootstrap for general stationary observations. \emph{Annals of Statistics}, 17(3), 1217--1241.
+  \item Parkinson, M. (1980). The extreme value method for estimating the variance of the rate of return. \emph{Journal of Business}, 53(1), 61--65.
+  \item Patton, A.~J. (2011). Volatility forecast comparison using imperfect volatility proxies. \emph{Journal of Econometrics}, 160(1), 246--256.
+\end{itemize}
+
+\end{document}
